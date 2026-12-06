@@ -1,0 +1,175 @@
+---
+title: "Diseño de experimento cuadrado latino"
+author: 'Jesus Cabeza: Estadistica aplicada'
+date: "05/01/2025"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    collapsed: true
+    smooth_scroll: true
+    theme: journal
+    highlight: kate
+    df_print: paged
+    code_folding: show
+  pdf_document:
+    toc: true
+    toc_depth: '3'
+---
+# 1. Definicion y conceptos
+
+Un diseño en cuadrado latino es un método para organizar experimentos cuando te preocupan dos fuentes de variabilidad que podrían afectar tus resultados, además del factor principal que estás estudiando. Se usa una tabla donde tanto las filas como las columnas representan las dos fuentes de variabilidad llamadas "variables de bloque" o "factores secundarios", y las celdas de la tabla contienen el factor principal o "tratamiento".
+
+Para usar un cuadrado latino, el número de opciones o niveles debe ser el mismo para el factor principal y para cada una de las dos variables de bloque. Además, se asume que no hay interacción entre las variables de bloque, es decir, que una no afecta a la otra.
+
+La regla fundamental es que cada tratamiento debe aparecer una y solo una vez en cada fila y en cada columna. A esta disposición se le llama "cuadrado latino de orden K", donde K es el número de niveles de cada factor.
+
+Una forma sencilla de construir un cuadrado latino "estándar" donde la primera fila y la primera columna están en orden alfabético es comenzar con una primera fila con los tratamientos en orden alfabético y luego, para cada fila siguiente, mover la primera letra de la fila anterior al final.
+
+![Figura 3-1](C:/Users/acerc/OneDrive/Escritorio/Diseño de experimentos/e3_1.jpg)
+
+En resumen, un cuadrado latino organiza un experimento con tres factores uno principal y dos de control en una tabla donde cada opción del factor principal se encuentra una sola vez en cada fila y columna, permitiendo así aislar el efecto del factor principal de la influencia de las otras dos variables
+
+Algunos ejemplos de cuadrados latinos son:
+
+![Figura 3-2](C:/Users/acerc/OneDrive/Escritorio/Diseño de experimentos/e3_2.jpg)
+
+# 2. Generalidades
+
+En general, un cuadrado latino para $p$ factores, o cuadrado latino $p x p$, es un cuadrado con $p$ renglones y $p$ columnas.El modelo estadístico de un cuadrado latino es
+
+$y_{ijk}=\mu+\alpha _{i}+\tau _{j}+\beta _{k}+\varepsilon _{ijk}\left\{\begin{matrix}i=1,2,...,p \\j=1,2,...,p \\k=1,2,...,p \end{matrix}\right.$
+
+donde $y_{ijk}$ es la observación en el renglón $i$-ésimo y la columna $j$-ésima para el tratamiento $k$-ésimo, $\mu$ es la media global, $\alpha _{i}$ es el efecto del renglón $i$ésimo, $tau _{j}$ es el efecto del tratamiento $j$-ésimo, $\beta _{k}$ es el efecto de la columna $k$-ésima, y $\varepsilon _{ijk}$ es el error aleatorio. Observe que se trata de un modelo de los efectos. El modelo es completamente aditivo; es decir, no hay interacción entre renglones, columnas y tratamientos. Puesto que hay una sola observación en cada celda, sólo se necesitan dos de los tres subíndices $i$ ,$j$ y $k$ para denotar una observación particular.
+
+
+Bajo los supuestos de que $\varepsilon _{ijk}~𝑁𝐼𝐷(0,\sigma ^{2})$, el estadístico apropiado para probar la hipótesis sobre la igualdad de las medias de los tratamientos es
+
+
+![Figura 3-3](C:/Users/acerc/OneDrive/Escritorio/Diseño de experimentos/e3_5.jpg)
+
+Que se distribuye con $F_{P-1},(P-2)(P-1)$ bajo la hipótesis nula.
+
+El análisis de varianza consiste en hacer la partición de la suma de cuadrados total de las $N=P^{2}$ observaciones en los componentes de los renglones, las columnas, los tratamientos y el error
+
+![Figura 3-3](C:/Users/acerc/OneDrive/Escritorio/Diseño de experimentos/e3_3.jpg)
+
+con los respectivos grados de libertad
+
+![Figura 3-4](C:/Users/acerc/OneDrive/Escritorio/Diseño de experimentos/e3_4.jpg)
+
+# 3. Metodologia
+Par realizar el ANOVA del cuadrado latino se siguen los calculos relacionados en la figura 3-6
+
+
+![Figura 3-6](C:/Users/acerc/OneDrive/Escritorio/Diseño de experimentos/e3_6.jpg)
+
+# 4. Caso de estudio
+"rendimiento de la semilla de trigo"
+El instituto de experimentación agrícola está interesado en estudiar el rendimiento de 4 tipos de semilla de trigo, (s1, s2, s3, s4) y decide realizar el experimento utilizando un diseño en cuadrado latino. Para ello selecciona 4 niveles para cada una de las variables de bloque: abono, (a_1, a_2, a3, a4), e insecticida,(i_1, i_2, i_3, i_4).
+
+```{r}
+library(readxl)
+library(ggplot2)
+DCL <- read_excel("C:/Users/acerc/OneDrive/Escritorio/Diseño de experimentos/DCL.xlsx")
+print(DCL)
+
+ggplot(DCL, aes(x = Insecticida, y = Abono, fill = Respuesta)) +
+geom_raster() +
+geom_text(aes(label = paste(Semilla, Respuesta, sep = " ")), color = "white", size = 4) +
+scale_fill_gradient(low = "blue", high = "red") +
+labs(title = "Respuesta según Insecticida y Abono",
+       x = "Insecticida",
+       y = "Abono",
+       fill = "Respuesta") +
+theme_minimal() +
+theme(axis.text.x = element_text(size = 12),
+        axis.text.y = element_text(size = 12),
+        plot.title = element_text(hjust = 0.5, size = 14, face = "bold")) +
+coord_equal()
+
+```
+
+```{r}
+anova_model <- aov(Respuesta ~ Abono + Insecticida + Semilla, data = DCL)
+summary(anova_model)
+
+```
+
+```{r}
+qf (0.05, 3, 6, lower.tail = FALSE)
+```
+Del análisis de varianza, con nivel de significancia $\alpha=0.05$,  $F_{0}> F_{\alpha },P-1,(P-2)(P-1)$ (4.757 > 47.523) se concluye que se rechaza la hipótesis nula $H_{0}:$ existe evidencia estadística suficiente para afirmar que al menos un par de medias de los tratamientos son diferentes.
+
+```{r}
+# -- Realizamos la prueba de Normalidad Shapiro - Wilk --
+print(anova_model$residuals)
+
+shapiro_test<-shapiro.test(anova_model$residuals)
+print(shapiro_test)
+
+```
+El estadístico de prueba $W$ para la prueba de Shapiro - Wilk resultó ser igual a $W=0.96304$ se debe comparar con el estadístico teórico $W_{\alpha-1}$ con nivel de significancia $\alpha=0.05$. Este valor de tabla resulta ser $W_{0.95}=0.981$ con 16 Observaciones.Cómo $W<W_{\alpha-1}$ no existe evidencia estadística suficiente para rechazar $H_{0}:$ por lo que se concluye que los residuales provienen de una distribución normal según el contraste de Shapiro - Wilk
+
+```{r}
+# ----- Prueba de Bartlett -----
+
+bartlett.test(anova_model$residuals ~ DCL$Semilla)
+
+qchisq(0.05,3,lower.tail = FALSE)
+```
+
+La prueba de Bartlett arrojó un estadístico de prueba $X_{0}^{2}=3.6101$, el estadístico teórico para nivel de significancia $\alpha=0.05$   y   $P−1$ grados de libertad de los tratamientos resulta en $X_{0,05}^{2}=7.8147$. Como $X_{0}^{2} < X_{\alpha,a-1}$, entonces no existe evidencia suficiente para rechazar $H_{0}:$ por lo que las varianzas de los tratamientos son iguales.
+
+```{r}
+# ----- Prueba de Durbin - Watson -----
+
+library(car)
+durbinWatsonTest(anova_model)
+```
+El Estadístico de Durbin-Watson: 2.445946. El valor de Durbin-Watson varía entre 0 y 4. Un valor cercano a 2 sugiere que no hay autocorrelación (positiva o negativa). En este caso, el valor de 2.445946 está relativamente cerca de 2, lo que indica una ausencia de autocorrelación significativa
+
+```{r}
+## Prueba de rangos multiples
+library(agricolae)
+
+# Prueba LSD Abono
+lsd_test <- LSD.test(y = anova_model, trt = "Abono", group = FALSE , console = TRUE)
+lsd_test1 <- LSD.test(y = anova_model, trt = "Abono", group = TRUE , console = FALSE)
+print(lsd_test1$group)
+plot(lsd_test1, main = "Prueba LSD para Comparación de Medias")
+```
+```{r}
+# Prueba LSD Semilla
+lsd_test <- LSD.test(y = anova_model, trt = "Semilla", group = FALSE , console = TRUE)
+lsd_test1 <- LSD.test(y = anova_model, trt = "Semilla", group = TRUE , console = FALSE)
+print(lsd_test1$group)
+plot(lsd_test1, main = "Prueba LSD para Comparación de Medias")
+```
+
+```{r}
+## prueba de bonferroni Abono
+lsd_test1 <- LSD.test(y = anova_model, trt = "Abono", p.adj= "bon", console = TRUE)
+plot(lsd_test1, main = "Prueba LSD para Comparación de Medias")
+```
+
+La prueba de Bonferroni es una técnica estadística utilizada para reducir el riesgo de obtener resultados falsos positivos cuando se realizan múltiples comparaciones, en el caso de estudio estamos haciendo varios tests o comparaciones al mismo tiempo. Cada vez que realizas una comparación, hay una probabilidad de cometer un error rechazar una hipótesis nula que es verdadera
+
+Para controlar este riesgo, la prueba de Bonferroni ajusta el nivel de significancia. Esto se hace dividiendo el nivel de significancia original $\alpha$ por el número de comparaciones realizadas, para este caso tenemos un $\alpha=0.05$ y hacemos 6 comparaciones, el nuevo nivel de significancia para cada prueba individual sería 0.05/6 = 0.0083.
+
+
+```{r}
+## prueba de bonferroni Semilla
+lsd_test1 <- LSD.test(y = anova_model, trt = "Semilla", p.adj= "bon", console = TRUE)
+plot(lsd_test1, main = "Prueba LSD para Comparación de Medias")
+```
+
+
+# 5. Conclusion
+
+El estudio revela que la elección del abono y la variedad de semilla son factores cruciales para maximizar el rendimiento del trigo. Los diferentes tipos de abono utilizados en el experimento mostraron un impacto significativo en la producción, indicando que algunos nutrientes y formulaciones son más beneficiosos para el cultivo. Asimismo, las distintas variedades de trigo presentaron variaciones considerables en su rendimiento, lo que subraya la importancia de seleccionar aquellas que se adapten mejor a las condiciones específicas del cultivo. Por otro lado, el tipo de insecticida empleado no pareció influir notablemente en los resultados, sugiriendo que, al menos en este caso particular, otras estrategias de manejo de plagas podrían ser igualmente efectivas
+
+Las pruebas LSD y Bonferroni son herramientas estadísticas utilizadas para comparar múltiples tratamientos y determinar cuáles son significativamente diferentes. En este caso, ambas pruebas coinciden en que el tratamiento a_1 es único y distinto a los demás. Sin embargo, difieren ligeramente en la forma de agrupar los tratamientos restantes. La prueba LSD, más liberal, agrupa a a_2 y a_4, mientras que la prueba Bonferroni, más conservadora, sugiere que podría haber una pequeña diferencia entre ellos. La elección entre ambas pruebas depende del nivel de riesgo de cometer un error que estés dispuesto a asumir. En general, la prueba LSD es útil para detectar grandes diferencias, mientras que la prueba Bonferroni es más adecuada cuando se desea controlar estrictamente el error. Al combinar los resultados de ambas pruebas y considerar el contexto de tu estudio, podrás tomar decisiones más informadas sobre la interpretación de tus datos.
+
+se concluye entonces que los mejores resultados son los obtenidos por al abono a_2 y el tipo de semilla s4
